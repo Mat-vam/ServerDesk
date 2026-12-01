@@ -1,4 +1,4 @@
-﻿
+﻿using ServerDesk.TUI.Styling;
 using System.Collections.ObjectModel;
 using ServerDesk.Core.Models;
 using ServerDesk.Core.Services;
@@ -8,13 +8,22 @@ using Terminal.Gui.Views;
 using Terminal.Gui;
 using ServerDesk.TUI.Components;
 using Terminal.Gui.Input;
+using ServerDesk.Core.Interfaces;
+using ServerDesk.Localization;
 
 namespace ServerDesk.TUI.Views;
 
 public sealed class MainWindow : Window
 {
+    private readonly AppSettingsService _appSettingsService;
+    private readonly Button _languageButton;
+
     private readonly IApplication _app;
     private readonly DeviceService _deviceService;
+    private readonly ScreenManagerService _screenService;
+    private readonly ScreenConsoleService _consoleService;
+    private readonly SshSettingsService _sshSettingsService;
+    private readonly Button _screensButton;
     private readonly List<Device> _devices;
 
     private readonly ListView _deviceList;
@@ -56,18 +65,29 @@ public sealed class MainWindow : Window
     );
 
 
-    public MainWindow(IApplication app, DeviceService deviceService, IEnumerable<Device> devices)
+    public MainWindow(
+        IApplication app,
+        DeviceService deviceService,
+        IEnumerable<Device> devices,
+        ScreenManagerService screenService,
+        ScreenConsoleService consoleService,
+        SshSettingsService sshSettingsService,
+        AppSettingsService appSettingsService)
     {
         _app = app;
         _deviceService = deviceService;
+        _screenService = screenService;
+        _appSettingsService = appSettingsService;
+        _consoleService = consoleService;
+        _sshSettingsService = sshSettingsService;
         _devices = devices.ToList();
 
-        Title = "ServerDesk | Device Manager";
+        Title = UiText.Get("MainWindowTitle");
 
-        // PANEL LEWY
+        // Panel wyszukiwania i listy urządzeń.
         _leftPanel = new FrameView
         {
-            Title = "Urzadzenia",
+            Title = UiText.Get("Devices"),
             X = 0,
             Y = 0,
             Width = Dim.Percent(35),
@@ -90,7 +110,7 @@ public sealed class MainWindow : Window
 
         var searchLabel = new Label
         {
-            Text = "Szukaj:",
+            Text = UiText.Get("SearchLabel"),
             X = 0,
             Y = 0
         };
@@ -106,7 +126,7 @@ public sealed class MainWindow : Window
 
         _searchButton = new Button
         {
-            Text = "Znajdz nastepne",
+            Text = UiText.Get("FindNext"),
             X = 0,
             Y = 2,
             CanFocus = true,
@@ -120,7 +140,6 @@ public sealed class MainWindow : Window
             _searchButton
         );
 
-        // Osobny panel listy urzadzen
         _deviceListPanel = new FrameView
         {
             X = 0,
@@ -155,40 +174,20 @@ public sealed class MainWindow : Window
             Text = ""
         };
 
-        _searchButton.KeyDown += (_, key) =>
-        {
-            if (key == Key.Tab)
-            {
-                _deviceList.SetFocus();
-                key.Handled = true;
-            }
-        };
-
-        _deviceList.KeyDown += (_, key) =>
-        {
-            if (key == Key.Tab.WithShift)
-            {
-                _searchButton.SetFocus();
-                key.Handled = true;
-            }
-        };
-
-
         _deviceListPanel.Add(
             _deviceList,
             _counter
         );
 
-        // Dodajemy oba panele do glownego lewego panelu
         _leftPanel.Add(
             _searchPanel,
             _deviceListPanel
         );
 
-        // PANEL PRAWY
+        // Formularz urządzenia.
         _rightPanel = new FrameView
         {
-            Title = "Dane urzadzenia",
+            Title = UiText.Get("DeviceDetails"),
             X = Pos.Right(_leftPanel),
             Y = 0,
             Width = Dim.Fill(),
@@ -200,7 +199,7 @@ public sealed class MainWindow : Window
 
         var nameLabel = new Label
         {
-            Text = "Nazwa:",
+            Text = UiText.Get("NameLabel"),
             X = 1,
             Y = 1
         };
@@ -209,7 +208,7 @@ public sealed class MainWindow : Window
 
         var hostLabel = new Label
         {
-            Text = "Adres IP / Host:",
+            Text = UiText.Get("HostLabel"),
             X = 1,
             Y = 4
         };
@@ -218,7 +217,7 @@ public sealed class MainWindow : Window
 
         var portLabel = new Label
         {
-            Text = "Port SSH:",
+            Text = UiText.Get("SshPortLabel"),
             X = 1,
             Y = 7
         };
@@ -228,17 +227,17 @@ public sealed class MainWindow : Window
 
         var usernameLabel = new Label
         {
-            Text = "Uzytkownik SSH:",
+            Text = UiText.Get("SshUserLabel"),
             X = 1,
             Y = 10
         };
 
         _usernameField = CreateField(11);
 
-        // PANEL DOLNY AKCJI
+        // Panel akcji.
         _actionPanel = new FrameView
         {
-            Title = "Akcje",
+            Title = UiText.Get("Actions"),
             X = 0,
             Y = Pos.AnchorEnd(5),
             Width = Dim.Fill(),
@@ -248,7 +247,7 @@ public sealed class MainWindow : Window
 
         _newButton = new Button
         {
-            Text = "Nowe",
+            Text = UiText.Get("New"),
             X = 1,
             Y = 0,
             ShadowStyle = null
@@ -256,7 +255,7 @@ public sealed class MainWindow : Window
 
         _saveButton = new Button
         {
-            Text = "Zapisz",
+            Text = UiText.Get("Save"),
             X = Pos.Right(_newButton) + 2,
             Y = 0,
             ShadowStyle = null
@@ -264,13 +263,23 @@ public sealed class MainWindow : Window
 
         _deleteButton = new Button
         {
-            Text = "Usun",
+            Text = UiText.Get("Delete"),
             X = Pos.Right(_saveButton) + 2,
             Y = 0,
             ShadowStyle = null
         };
 
-        _actionPanel.Add(_newButton, _saveButton, _deleteButton);
+        _screensButton = new Button
+        {
+            Text = UiText.Get("ScreenSessions"),
+            X = Pos.Right(_deleteButton) + 2,
+            Y = 0,
+            ShadowStyle = null,
+            CanFocus = true,
+            TabStop = TabBehavior.TabStop
+        };
+
+        _actionPanel.Add(_newButton, _saveButton, _deleteButton, _screensButton);
 
         _newButton.CanFocus = true;
         _newButton.TabStop = TabBehavior.TabStop;
@@ -291,22 +300,55 @@ public sealed class MainWindow : Window
             usernameLabel,
             _usernameField);
 
-        // PASEK STATUSU
         _status = new Label
         {
             X = 1,
             Y = Pos.AnchorEnd(1),
             Width = Dim.Fill(1),
-            Text = "Gotowe."
+            Text = UiText.Get("Ready")
+        };
+
+        _languageButton = new Button
+        {
+            Text = UiText.Get("LanguageButton"),
+            X = 1,
+            Y = Pos.AnchorEnd(2),
+            ShadowStyle = null,
+            CanFocus = true,
+            TabStop = TabBehavior.TabStop
         };
 
         Add(
             _leftPanel,
             _rightPanel,
             _actionPanel,
+            _languageButton,
             _status);
 
-        // OBSLUGA ZDARZEN
+        KeyboardNavigation.Configure(
+            this,
+            _searchField,
+            _searchButton,
+            _deviceList,
+            _nameField,
+            _hostField,
+            _portField,
+            _usernameField,
+            _newButton,
+            _saveButton,
+            _deleteButton,
+            _screensButton,
+            _languageButton);
+
+        _searchField.KeyDown += (_, key) =>
+        {
+            if (key == Key.Enter)
+            {
+                key.Handled = true;
+                FindNextDevice();
+            }
+        };
+
         RegisterEvents();
 
         RefreshDeviceList();
@@ -335,12 +377,26 @@ public sealed class MainWindow : Window
         };
 
         UpdateResponsiveLayout();
+
+        AppTheme.Apply(this);
+
+        _deleteButton.SetScheme(AppTheme.CreateWarning());
+        _counter.SetScheme(AppTheme.CreateAccent());
     }
 
-    // Zdarzenia przyciskow akcji
 
     private void RegisterEvents()
     {
+        _languageButton.Accepted += async (_, _) =>
+        {
+            await ChangeLanguageAsync();
+        };
+
+        _screensButton.Accepted += async (_, _) =>
+        {
+            await OpenScreenManagerAsync();
+        };
+
         _deviceList.ValueChanged += async (_, _) =>
         {
             await HandleDeviceSelectionChangedAsync();
@@ -383,7 +439,6 @@ public sealed class MainWindow : Window
     }
 
 
-    // Responsywnosc przy zmianie rozmiaru okna
     private void UpdateResponsiveLayout()
     {
         int availableWidth = Frame.Width;
@@ -403,7 +458,7 @@ public sealed class MainWindow : Window
 
         if (_compactLayout)
         {
-            // Uklad pionowy - 40% lista, 60% formularz
+            // Układ pionowy z listą nad formularzem.
             _leftPanel.X = 0;
             _leftPanel.Y = 0;
             _leftPanel.Width = Dim.Fill();
@@ -417,7 +472,7 @@ public sealed class MainWindow : Window
 
         else
         {
-            // Uklad poziomy - 35% lista, 65% formularz
+            // Układ poziomy z listą obok formularza.
             _leftPanel.X = 0;
             _leftPanel.Y = 0;
             _leftPanel.Width = Dim.Percent(35);
@@ -430,30 +485,63 @@ public sealed class MainWindow : Window
         }
     }
 
+    private async Task ChangeLanguageAsync()
+    {
+        if (_isBusy || _isNavigating)
+            return;
 
+        _isNavigating = true;
 
-    // Wyszukiwanie urzadzen
+        try
+        {
+            int? answer = MessageBox.Query(
+                _app,
+                UiText.Get("LanguageTitle"),
+                UiText.Get("LanguagePrompt"),
+                UiText.Get("LanguageEnglish"),
+                UiText.Get("LanguagePolish"),
+                UiText.Get("Cancel"));
+
+            if (answer is not (0 or 1))
+                return;
+
+            string language = answer == 0 ? "en" : "pl";
+
+            _isBusy = true;
+            _languageButton.Enabled = false;
+
+            await _appSettingsService.SetLanguageAsync(language);
+
+            _status.Text = UiText.Get("LanguageSavedRestart");
+
+            MessageBox.Query(
+                _app,
+                UiText.Get("LanguageTitle"),
+                UiText.Get("LanguageSavedRestart"),
+                UiText.Get("OK"));
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex);
+        }
+        finally
+        {
+            _isBusy = false;
+            _isNavigating = false;
+            _languageButton.Enabled = true;
+        }
+    }
+
     private void FindNextDevice()
     {
         if (_isBusy || _isNavigating)
             return;
 
-        string query = _searchField.Text.Trim();
+        string query = _searchField.Text;
 
         if (string.IsNullOrWhiteSpace(query))
         {
-            _status.Text = "Wpisz tekst do wyszukania.";
-            return;
-        }
-
-        var matches = DeviceSearchService.FindMatches(
-            _devices,
-            query
-        );
-
-        if (matches.Count == 0)
-        {
-            _status.Text = $"Brak wynikow dla: {query}";
+            _status.Text = UiText.Get("EnterSearchText");
             return;
         }
 
@@ -461,43 +549,37 @@ public sealed class MainWindow : Window
             ? index
             : -1;
 
-        // Znajdujemy pierwszy pasujacy element
-        // znajdujacy sie za aktualnym zaznaczeniem.
-        int targetIndex = -1;
+        Guid? currentDeviceId =
+            currentIndex >= 0 && currentIndex < _devices.Count
+                ? _devices[currentIndex].Id
+                : null;
 
-        for (int i = currentIndex + 1; i < _devices.Count; i++)
+        Guid? targetId = DeviceSearchService.FindNextMatch(
+            _devices,
+            query,
+            currentDeviceId);
+
+        if (targetId is not Guid foundId)
         {
-            if (matches.Contains(_devices[i].Id))
-            {
-                targetIndex = i;
-                break;
-            }
+            _status.Text = UiText.Format("NoSearchResults", query); ;
+            return;
         }
 
-        // Jesli doszlismy do konca, zaczynamy od poczatku.
-        if (targetIndex == -1)
-        {
-            targetIndex = _devices.FindIndex(
-                d => matches.Contains(d.Id)
-            );
-        }
+        // Dopasowanie identyfikatora urządzenia do pozycji na liście.
+        int targetIndex = _devices.FindIndex(d => d.Id == foundId);
 
         if (targetIndex < 0)
             return;
 
-        // Zmiana Value uruchomi istniejaca obsluge
-        // niezapisanych zmian.
         _deviceList.Value = targetIndex;
 
         if (targetIndex == currentIndex)
         {
-            _status.Text =
-                $"Jedyny pasujacy wynik: {_devices[targetIndex].Name}";
+            _status.Text = UiText.Format(
+                "OnlyMatchingDevice",
+                _devices[targetIndex].Name);
         }
     }
-
-
-    // Funkcje do zapamietywania stanu formularza i sprawdzania zmian
     private FormSnapshot GetFormSnapshot()
     {
         return new FormSnapshot(
@@ -519,7 +601,6 @@ public sealed class MainWindow : Window
     }
     private void SelectDeviceSilently(int index)
     {
-        // Nie ustawiamy nieprawidlowego indeksu.
         if (index < 0 || index >= _devices.Count)
             return;
 
@@ -536,8 +617,6 @@ public sealed class MainWindow : Window
     }
 
 
-    // Funkcja do obslugi zmiany zaznaczenia urzadzenia w przypadku niezapisanych zmian
-    // W taki sposób dane nie zostaną ani utracone, ani nie zostaną zapisane w złym miejscu
     private async Task HandleDeviceSelectionChangedAsync()
     {
         if (_suppressSelectionChanged || _isNavigating)
@@ -557,7 +636,7 @@ public sealed class MainWindow : Window
 
         try
         {
-            // Przywracamy zaznaczenie przed otwarciem dialogu.
+            // Przywrócenie zaznaczenia na czas potwierdzenia.
             if (_displayedIndex >= 0)
             {
                 SelectDeviceSilently(_displayedIndex);
@@ -568,15 +647,14 @@ public sealed class MainWindow : Window
             if (!canLeave)
                 return;
 
-            // Po zapisaniu lista mogla zostac odswiezona.
-            // Dlatego szukamy urzadzenia po ID, nie indeksie.
+            // Identyfikator urządzenia pozostaje ważny po odświeżeniu listy.
             int newIndex = _devices.FindIndex(
                 d => d.Id == targetId
             );
 
             if (newIndex < 0)
             {
-                _status.Text = "Wybrane urzadzenie nie istnieje.";
+                _status.Text = UiText.Get("SelectedDeviceMissing");
                 return;
             }
 
@@ -590,7 +668,67 @@ public sealed class MainWindow : Window
     }
 
 
-    // Funkcja do potwierdzania odrzucenia zmian
+    private async Task OpenScreenManagerAsync()
+    {
+    if (_isBusy || _isNavigating)
+        return;
+
+    _isNavigating = true;
+
+    try
+    {
+        bool canLeave = await ConfirmDiscardChangesAsync();
+
+        if (!canLeave)
+            return;
+
+        if (_editingId is not Guid deviceId)
+        {
+            _status.Text = UiText.Get("SelectOrSaveDevice");
+            return;
+        }
+
+        int index = _devices.FindIndex(d => d.Id == deviceId);
+
+        if (index < 0)
+        {
+            _status.Text = UiText.Get("DeviceNotFound");
+            return;
+        }
+
+        // Przywrócenie zapisanych danych po odrzuceniu zmian.
+        SelectDeviceSilently(index);
+        ShowSelectedDevice();
+
+        Device device = _devices[index];
+
+        using (var screenWindow = new ScreenManagerWindow(
+            _app,
+            _screenService,
+            _sshSettingsService,
+            device,
+            _consoleService))
+        {
+            _app.Run(screenWindow);
+        }
+
+        // Ponowny odczyt ustawień SSH po powrocie z menedżera sesji.
+        await ReloadDevicesAsync(deviceId);
+
+        _status.Text = UiText.Format(
+            "ReturnedFromSessions",
+            device.Name);
+        }
+    catch (Exception ex)
+    {
+        ShowError(ex);
+    }
+    finally
+    {
+        _isNavigating = false;
+    }
+}
+
     private async Task<bool> ConfirmDiscardChangesAsync()
     {
         if (!HasUnsavedChanges())
@@ -598,25 +736,21 @@ public sealed class MainWindow : Window
 
         int? answer = MessageBox.Query(
             _app,
-            "Niezapisane zmiany",
-            "Masz niezapisane zmiany. Co chcesz zrobic?",
-            "Zapisz",
-            "Odrzuc",
-            "Anuluj"
-        );
+            UiText.Get("UnsavedChangesTitle"),
+            UiText.Get("UnsavedChangesPrompt"),
+            UiText.Get("Save"),
+            UiText.Get("Discard"),
+            UiText.Get("Cancel"));
 
         switch (answer)
         {
             case 0:
-                // Zapisz zmiany przed przejsciem dalej
                 return await SaveDeviceAsync();
 
             case 1:
-                // Odrzuc zmiany
                 return true;
 
             default:
-                // Anuluj lub zamkniecie okna dialogowego
                 return false;
         }
     }
@@ -648,7 +782,7 @@ public sealed class MainWindow : Window
 
             _deviceList.SetSource(names);
 
-            _counter.Text = $"Urzadzenia: {_devices.Count}";
+            _counter.Text = UiText.Format("DeviceCount", _devices.Count);
 
             if (_devices.Count == 0)
             {
@@ -696,7 +830,7 @@ public sealed class MainWindow : Window
 
         var device = _devices[index];
 
-        _rightPanel.Title = $"Edycja: {device.Name}";
+        _rightPanel.Title = UiText.Format("EditingDevice", device.Name);
 
         _displayedIndex = index;
         _editingId = device.Id;
@@ -708,7 +842,7 @@ public sealed class MainWindow : Window
 
         RememberFormState();
 
-        _status.Text = $"Wybrano: {device.Name}";
+        _status.Text = UiText.Format("SelectedDevice", device.Name);
     }
 
 
@@ -724,9 +858,9 @@ public sealed class MainWindow : Window
 
         RememberFormState();
 
-        _rightPanel.Title = "Nowe urzadzenie";
+        _rightPanel.Title = UiText.Get("NewDevice");
 
-        _status.Text = "Nowe urzadzenie - wypelnij formularz.";
+        _status.Text = UiText.Get("NewDeviceHint");
         _nameField.SetFocus();
     }
 
@@ -738,48 +872,29 @@ public sealed class MainWindow : Window
         if (_isBusy)
             return false;
 
-        string name = _nameField.Text.Trim();
-        string host = _hostField.Text.Trim();
-        string username = _usernameField.Text.Trim();
+        string name = _nameField.Text;
+        string host = _hostField.Text;
+        string username = _usernameField.Text;
 
         if (!int.TryParse(_portField.Text, out int port))
         {
-            ShowError("Port musi byc liczba.");
+            ShowError(UiText.Get("PortMustBeNumber"));
             return false;
         }
 
         _isBusy = true;
-        _status.Text = "Zapisywanie urzadzenia...";
+        _status.Text = UiText.Get("SavingDevice");
 
         try
         {
-            Guid savedId;
+            Guid savedId = await _deviceService.SaveDeviceAsync(
+                _editingId,
+                name,
+                host,
+                port,
+                username);
 
-            if (_editingId.HasValue)
-            {
-                savedId = _editingId.Value;
-
-                bool updated = await _deviceService.UpdateDeviceAsync(
-                    savedId, name, host, port, username
-                );
-
-                if (!updated)
-                {
-                    ShowError("Nie znaleziono urzadzenia.");
-                    return false;
-                }
-            }
-            else
-            {
-                var device = await _deviceService.AddDeviceAsync(
-                    name, host, port, username
-                );
-
-                savedId = device.Id;
-            }
-
-            // To jest wewnetrzna aktualizacja listy.
-            // Nie powinna wywolywac ostrzezen.
+            // Wstrzymanie zdarzeń zaznaczenia podczas odświeżania listy.
             _suppressSelectionChanged = true;
 
             try
@@ -793,12 +908,12 @@ public sealed class MainWindow : Window
 
             RememberFormState();
 
-            _status.Text = "Zmiany zapisane pomyslnie.";
+            _status.Text = UiText.Get("ChangesSaved");
             return true;
         }
         catch (Exception ex)
         {
-            ShowError(ex.Message);
+            ShowError(ex);
             return false;
         }
         finally
@@ -815,7 +930,7 @@ public sealed class MainWindow : Window
 
         if (!_editingId.HasValue)
         {
-            ShowError("Najpierw wybierz urzadzenie.");
+            ShowError(UiText.Get("SelectDeviceFirst"));
             return;
         }
 
@@ -825,23 +940,22 @@ public sealed class MainWindow : Window
 
         if (device is null)
         {
-            ShowError("Nie znaleziono urzadzenia.");
+            ShowError(UiText.Get("DeviceNotFound"));
             return;
         }
 
         int? answer = MessageBox.Query(
             _app,
-            "Potwierdzenie",
-            $"Czy na pewno usunac '{device.Name}'?",
-            "Anuluj",
-            "Usun"
-        );
+            UiText.Get("Confirmation"),
+            UiText.Format("DeleteDevicePrompt", device.Name),
+            UiText.Get("Delete"),
+            UiText.Get("Cancel"));
 
-        if (answer != 1)
+        if (answer != 0)
             return;
 
         _isBusy = true;
-        _status.Text = "Usuwanie urzadzenia...";
+        _status.Text = UiText.Get("DeletingDevice");
 
         try
         {
@@ -851,17 +965,17 @@ public sealed class MainWindow : Window
 
             if (!removed)
             {
-                ShowError("Urzadzenie juz nie istnieje.");
+                ShowError(UiText.Get("DeviceAlreadyMissing"));
                 return;
             }
 
             await ReloadDevicesAsync();
 
-            _status.Text = "Urzadzenie usuniete.";
+            _status.Text = UiText.Get("DeviceDeleted");
         }
         catch (Exception ex)
         {
-            ShowError(ex.Message);
+            ShowError(ex);
         }
         finally
         {
@@ -879,15 +993,19 @@ public sealed class MainWindow : Window
         RefreshDeviceList(selectId);
     }
 
+    private void ShowError(Exception exception)
+    {
+        ShowError(ErrorText.Get(exception));
+    }
+
     private void ShowError(string message)
     {
-        _status.Text = $"Blad: {message}";
+        _status.Text = UiText.Format("ErrorDetails", message);
 
         MessageBox.ErrorQuery(
             _app,
-            "Blad",
+            UiText.Get("ErrorTitle"),
             message,
-            "OK"
-        );
+            UiText.Get("OK"));
     }
 }

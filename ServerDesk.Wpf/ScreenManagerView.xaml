@@ -1,0 +1,242 @@
+<UserControl x:Class="ServerDesk.Wpf.ScreenManagerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:ServerDesk.Wpf.Localization"
+             Background="#F3F6FA"
+             Foreground="#172B45"
+             FontFamily="Segoe UI"
+             FontSize="14">
+
+    <UserControl.Resources>
+        <loc:ScreenStateConverter x:Key="ScreenStateConverter"/>
+        <Style TargetType="Button">
+            <Setter Property="Template" Value="{StaticResource AnimatedButtonTemplate}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="16,9"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Background" Value="#E3EDF8"/>
+            <Setter Property="Foreground" Value="#172B45"/>
+            <Setter Property="BorderBrush" Value="#B8CDE3"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#B8CDE3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="Label">
+            <Setter Property="Margin" Value="0,16,0,6"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+
+        <Style TargetType="PasswordBox">
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#B8CDE3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,24">
+            <Button DockPanel.Dock="Right"
+                    Content="{Binding [Back], Source={x:Static loc:TranslationSource.Instance}}"
+                    Margin="16,0,0,0"
+                    VerticalAlignment="Center"
+                    Click="BackButton_Click"/>
+
+            <StackPanel>
+                <TextBlock Text="{Binding [SessionManagement], Source={x:Static loc:TranslationSource.Instance}}"
+                           FontSize="26"
+                           FontWeight="SemiBold"/>
+
+                <TextBlock x:Name="DeviceSummary"
+                           
+                           Foreground="#52657D"
+                           Margin="0,6,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="3*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Background="White"
+                    BorderBrush="#D7E1EC"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="{Binding [SshSettings], Source={x:Static loc:TranslationSource.Instance}}"
+                                   FontSize="20"
+                                   FontWeight="SemiBold"/>
+
+                        <Label Content="{Binding [PrivateKeyLabel], Source={x:Static loc:TranslationSource.Instance}}"
+                               Target="{Binding ElementName=KeyPathField}"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox x:Name="KeyPathField"/>
+
+                            <Button Grid.Column="1"
+                                    Content="{Binding [Browse], Source={x:Static loc:TranslationSource.Instance}}"
+                                    Click="BrowseButton_Click"
+                                    Margin="8,0,0,0"/>
+                        </Grid>
+
+                        <Label Content="{Binding [PassphraseLabel], Source={x:Static loc:TranslationSource.Instance}}"
+                               Target="{Binding ElementName=PassphraseField}"/>
+
+                        <PasswordBox x:Name="PassphraseField"/>
+
+                        <CheckBox x:Name="RememberPassphraseCheckBox"
+                                  Content="{Binding [RememberPassphrase], Source={x:Static loc:TranslationSource.Instance}}"
+                                  Margin="0,12,0,0"/>
+
+                        <Label Content="{Binding [HostFingerprintLabel], Source={x:Static loc:TranslationSource.Instance}}"
+                               Target="{Binding ElementName=FingerprintField}"/>
+
+                        <TextBox x:Name="FingerprintField"/>
+
+                        <Button x:Name="ForgetPassphraseButton"
+                                Content="{Binding [ForgetPassphrase], Source={x:Static loc:TranslationSource.Instance}}"
+                                HorizontalAlignment="Left"
+                                Click="ForgetPassphraseButton_Click"
+                                Margin="0,16,0,0"/>
+
+                        <Button x:Name="ConnectButton"
+                                Content="{Binding [Connect], Source={x:Static loc:TranslationSource.Instance}}"
+                                HorizontalAlignment="Left"
+                                Margin="0,24,0,0"
+                                Background="#176BCC"
+                                Foreground="White"
+                                Click="ConnectButton_Click"
+                                BorderBrush="#176BCC"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <Border Grid.Column="2"
+                    Background="White"
+                    BorderBrush="#D7E1EC"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="{Binding [ScreenSessions], Source={x:Static loc:TranslationSource.Instance}}"
+                            FontSize="20"
+                            FontWeight="SemiBold"/>
+                        <Label Content="{Binding [NewSessionNameLabel], Source={x:Static loc:TranslationSource.Instance}}"
+                            Target="{Binding ElementName=SessionNameField}"/>
+                        <TextBox x:Name="SessionNameField" PreviewKeyDown="SessionNameField_PreviewKeyDown"
+                            />
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1"
+                              x:Name="SessionList"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="None"
+                              BorderBrush="#D7E1EC"
+                              BorderThickness="1"
+                              Background="White"
+                              RowBackground="White"
+                              Padding="0"
+                              UseLayoutRounding="True"
+                              SnapsToDevicePixels="True"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn
+                                Header="{Binding [ScreenSessions], Source={x:Static loc:TranslationSource.Instance}}"
+                                Width="65*"
+                                Binding="{Binding Id}"/>
+                            <DataGridTemplateColumn
+                                Header="{Binding [StateColumn], Source={x:Static loc:TranslationSource.Instance}}"
+                                Width="35*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Margin="2,0">
+                                            <TextBlock.Text>
+                                                <MultiBinding Converter="{StaticResource ScreenStateConverter}">
+                                                    <Binding Path="State"/>
+                                                    <Binding Path="[StateColumn]"
+                                                             Source="{x:Static loc:TranslationSource.Instance}"/>
+                                                </MultiBinding>
+                                            </TextBlock.Text>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <WrapPanel Grid.Row="2" Margin="0,16,0,0">
+                        <Button x:Name="RefreshButton"
+                                Content="{Binding [Refresh], Source={x:Static loc:TranslationSource.Instance}}"
+                                Click="RefreshButton_Click"
+                                IsEnabled="False"/>
+
+                        <Button x:Name="CreateSessionButton"
+                                Content="{Binding [CreateSessionAction], Source={x:Static loc:TranslationSource.Instance}}"
+                                IsEnabled="False"
+                                Click="CreateSessionButton_Click"/>
+
+                        <Button x:Name="TerminateSessionButton"
+                                Content="{Binding [TerminateSessionAction], Source={x:Static loc:TranslationSource.Instance}}"
+                                IsEnabled="False"
+                                Click="TerminateSessionButton_Click"/>
+
+                        <Button x:Name="OpenConsoleButton"
+                                Content="{Binding [OpenConsoleAction], Source={x:Static loc:TranslationSource.Instance}}"
+                                IsEnabled="False"
+                                Click="OpenConsoleButton_Click"/>
+                    </WrapPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <TextBlock Grid.Row="2"
+                   x:Name="Status"
+                   Text="{Binding [ConnectHint], Source={x:Static loc:TranslationSource.Instance}}"
+                   Foreground="#52657D"
+                   Margin="0,16,0,0"
+                   TextWrapping="Wrap"/>
+    </Grid>
+</UserControl>

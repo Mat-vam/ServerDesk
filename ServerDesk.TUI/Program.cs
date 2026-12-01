@@ -1,52 +1,23 @@
-﻿
-using ServerDesk.Core.Services;
-using ServerDesk.Infrastructure.SSH;
-using ServerDesk.Infrastructure.Storage;
+﻿using ServerDesk.Bootstrap;
+using ServerDesk.Localization;
 using ServerDesk.TUI.Views;
 using Terminal.Gui.App;
 
-string appDataPath = Path.Combine(
-    Environment.GetFolderPath(
-        Environment.SpecialFolder.LocalApplicationData),
-    "ServerDesk");
+var services = new ServerDeskServices();
 
-string devicesFile = Path.Combine(
-    appDataPath,
-    "devices.json");
+UiText.SetLanguage(await services.Settings.GetLanguageAsync());
 
-var repository = new JsonDeviceRepository(devicesFile);
-var deviceService = new DeviceService(repository);
-
-var devices = await deviceService.GetDevicesAsync();
+var devices = await services.Devices.GetDevicesAsync();
 
 using IApplication app = Application.Create().Init();
 
-if (args.Contains("--screens"))
-{
-    if (devices.Count == 0)
-    {
-        Console.WriteLine(
-            "Brak urzadzen. Dodaj najpierw komputer.");
+using var window = new MainWindow(
+    app,
+    services.Devices,
+    devices,
+    services.Screens,
+    services.Console,
+    services.SshSettings,
+    services.Settings);
 
-        return;
-    }
-
-    // Tymczasowo testujemy pierwsze zapisane urzadzenie.
-    // Pozniej bedziemy wybierac je w interfejsie.
-    var device = devices[0];
-
-    var screenService = new SshScreenService();
-
-    using var window = new ScreenManagerWindow(app, screenService, deviceService, device);
-
-    app.Run(window);
-}
-else
-{
-    using var window = new MainWindow(
-        app,
-        deviceService,
-        devices);
-
-    app.Run(window);
-}
+app.Run(window);
