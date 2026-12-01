@@ -123,6 +123,9 @@
   <data name="Back" xml:space="preserve">
     <value>Wróć</value>
   </data>
+  <data name="Browse" xml:space="preserve">
+    <value>Przeglądaj…</value>
+  </data>
   <data name="Cancel" xml:space="preserve">
     <value>Anuluj</value>
   </data>
@@ -381,6 +384,9 @@
   <data name="RefreshingSessions" xml:space="preserve">
     <value>Odświeżanie listy sesji...</value>
   </data>
+  <data name="RememberPassphrase" xml:space="preserve">
+    <value>Zapamiętaj hasło klucza</value>
+  </data>
   <data name="RememberPassphraseOff" xml:space="preserve">
     <value>Zapamiętuj: NIE</value>
   </data>
@@ -416,6 +422,9 @@
   </data>
   <data name="ScreenStateDetached" xml:space="preserve">
     <value>Odłączona</value>
+  </data>
+  <data name="SearchDevices" xml:space="preserve">
+    <value>Wyszukaj urządzenia</value>
   </data>
   <data name="SearchLabel" xml:space="preserve">
     <value>Szukaj:</value>
@@ -503,6 +512,9 @@
   </data>
   <data name="SshUserLabel" xml:space="preserve">
     <value>Użytkownik SSH:</value>
+  </data>
+  <data name="StateColumn" xml:space="preserve">
+    <value>Stan</value>
   </data>
   <data name="TerminateSessionAction" xml:space="preserve">
     <value>Zakończ</value>

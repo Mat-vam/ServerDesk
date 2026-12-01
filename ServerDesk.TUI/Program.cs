@@ -1,5 +1,5 @@
 ﻿using ServerDesk.Bootstrap;
-using ServerDesk.TUI.Localization;
+using ServerDesk.Localization;
 using ServerDesk.TUI.Views;
 using Terminal.Gui.App;
 

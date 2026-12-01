@@ -1,4 +1,4 @@
-﻿namespace ServerDesk.TUI.Localization;
+﻿namespace ServerDesk.Localization;
 
 public static class ScreenStateText
 {

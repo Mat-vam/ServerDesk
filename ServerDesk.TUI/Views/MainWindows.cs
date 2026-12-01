@@ -9,7 +9,7 @@ using Terminal.Gui;
 using ServerDesk.TUI.Components;
 using Terminal.Gui.Input;
 using ServerDesk.Core.Interfaces;
-using ServerDesk.TUI.Localization;
+using ServerDesk.Localization;
 
 namespace ServerDesk.TUI.Views;
 

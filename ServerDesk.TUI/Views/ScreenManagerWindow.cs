@@ -6,7 +6,7 @@ using Terminal.Gui.App;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;
 using ServerDesk.Core.Services;
-using ServerDesk.TUI.Localization;
+using ServerDesk.Localization;
 using ServerDesk.TUI.Components;
 
 namespace ServerDesk.TUI.Views;

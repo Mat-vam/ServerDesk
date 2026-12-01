@@ -1,6 +1,6 @@
 ﻿using ServerDesk.Core.Models;
 using ServerDesk.Core.Services;
-using ServerDesk.TUI.Localization;
+using ServerDesk.Localization;
 using ServerDesk.TUI.Styling;
 using Terminal.Gui.App;
 using Terminal.Gui.Input;

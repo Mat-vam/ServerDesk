@@ -123,6 +123,9 @@
   <data name="Back" xml:space="preserve">
     <value>Back</value>
   </data>
+  <data name="Browse" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
   <data name="Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -381,6 +384,9 @@
   <data name="RefreshingSessions" xml:space="preserve">
     <value>Refreshing session list...</value>
   </data>
+  <data name="RememberPassphrase" xml:space="preserve">
+    <value>Remember passphrase</value>
+  </data>
   <data name="RememberPassphraseOff" xml:space="preserve">
     <value>Remember: OFF</value>
   </data>
@@ -416,6 +422,9 @@
   </data>
   <data name="ScreenStateDetached" xml:space="preserve">
     <value>Detached</value>
+  </data>
+  <data name="SearchDevices" xml:space="preserve">
+    <value>Search devices</value>
   </data>
   <data name="SearchLabel" xml:space="preserve">
     <value>Search:</value>
@@ -503,6 +512,9 @@
   </data>
   <data name="SshUserLabel" xml:space="preserve">
     <value>SSH user:</value>
+  </data>
+  <data name="StateColumn" xml:space="preserve">
+    <value>State</value>
   </data>
   <data name="TerminateSessionAction" xml:space="preserve">
     <value>Terminate</value>

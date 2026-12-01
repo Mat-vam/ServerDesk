@@ -1,19 +1,21 @@
 ﻿using System.Globalization;
 using System.Resources;
 
-namespace ServerDesk.TUI.Localization;
+namespace ServerDesk.Localization;
 
 public static class UiText
 {
     private static readonly ResourceManager Resources = new(
-        "ServerDesk.TUI.Localization.Strings",
+        "ServerDesk.Localization.Strings",
         typeof(UiText).Assembly);
+
+    private static CultureInfo _culture = CultureInfo.CurrentUICulture;
+
+    public static string Language => _culture.TwoLetterISOLanguageName;
 
     public static string Get(string key)
     {
-        return Resources.GetString(
-            key,
-            CultureInfo.CurrentUICulture)
+        return Resources.GetString(key, _culture)
             ?? throw new InvalidOperationException(
                 $"Missing translation resource: {key}");
     }
@@ -23,7 +25,7 @@ public static class UiText
         params object?[] arguments)
     {
         return string.Format(
-            CultureInfo.CurrentUICulture,
+            _culture,
             Get(key),
             arguments);
     }
@@ -37,8 +39,9 @@ public static class UiText
                 nameof(language));
         }
 
-        CultureInfo culture =
-            CultureInfo.GetCultureInfo(language);
+        CultureInfo culture = CultureInfo.GetCultureInfo(language);
+
+        _culture = culture;
 
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         CultureInfo.CurrentUICulture = culture;

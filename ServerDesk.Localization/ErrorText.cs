@@ -1,6 +1,6 @@
 ﻿using ServerDesk.Core.Errors;
 
-namespace ServerDesk.TUI.Localization;
+namespace ServerDesk.Localization;
 
 public static class ErrorText
 {
