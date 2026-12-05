@@ -30,6 +30,7 @@ public partial class DevicesView : UserControl
 
     public event EventHandler? OpenSessionsRequested;
     public event EventHandler? LanguageChangeRequested;
+    public event EventHandler? InterfaceModeChangeRequested;
 
     public Device? SelectedDevice =>
         _devices.FirstOrDefault(device => device.Id == _editingId);
@@ -101,6 +102,11 @@ public partial class DevicesView : UserControl
         }
     }
 
+    private void InterfaceModeButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_isBusy && !_isNavigating)
+            InterfaceModeChangeRequested?.Invoke(this, EventArgs.Empty);
+    }
     private void LanguageButton_Click(object sender, RoutedEventArgs e)
     {
         if (!_isBusy && !_isNavigating)

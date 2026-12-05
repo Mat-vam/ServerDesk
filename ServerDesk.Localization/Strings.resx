@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -545,5 +545,29 @@
   </data>
   <data name="WaitForOperation" xml:space="preserve">
     <value>Wait for the operation to finish.</value>
+  </data>
+  <data name="InterfaceLaunchFailed" xml:space="preserve">
+    <value>Could not launch the selected interface. The current interface will open. Build both projects or place both application executables in the same folder.</value>
+  </data>
+  <data name="InterfaceModeButton" xml:space="preserve">
+    <value>TUI / WPF</value>
+  </data>
+  <data name="InterfaceModeGraphic" xml:space="preserve">
+    <value>Graphical interface (WPF)</value>
+  </data>
+  <data name="InterfaceModePrompt" xml:space="preserve">
+    <value>Choose the interface for the next application startup.</value>
+  </data>
+  <data name="InterfaceModeSavedRestart" xml:space="preserve">
+    <value>Selected interface: {0}. The change will apply at the next startup.</value>
+  </data>
+  <data name="InterfaceModeText" xml:space="preserve">
+    <value>Text interface (TUI)</value>
+  </data>
+  <data name="InterfaceModeTitle" xml:space="preserve">
+    <value>Startup interface</value>
+  </data>
+  <data name="InvalidInterfaceMode" xml:space="preserve">
+    <value>Unsupported application interface.</value>
   </data>
 </root>

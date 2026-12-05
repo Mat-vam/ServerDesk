@@ -1,4 +1,4 @@
-﻿using ServerDesk.Core.Errors;
+using ServerDesk.Core.Errors;
 
 namespace ServerDesk.Localization;
 
@@ -77,6 +77,11 @@ public static class ErrorText
             AppErrorCode.InvalidLanguage =>
                 "InvalidLanguage",
 
+            AppErrorCode.InvalidInterfaceMode =>
+                "InvalidInterfaceMode",
+
+            AppErrorCode.InterfaceLaunchFailed =>
+                "InterfaceLaunchFailed",
             _ => throw new InvalidOperationException(
                 $"Missing error translation mapping: {appException.Code}")
         };

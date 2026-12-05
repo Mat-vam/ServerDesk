@@ -1,4 +1,4 @@
-﻿namespace ServerDesk.Core.Errors;
+namespace ServerDesk.Core.Errors;
 
 public enum AppErrorCode
 {
@@ -23,5 +23,7 @@ public enum AppErrorCode
     InvalidStoredCredential,
     CredentialStoreWindowsOnly,
     SshHardcopyMissing,
-    InvalidLanguage
+    InvalidLanguage,
+    InvalidInterfaceMode,
+    InterfaceLaunchFailed
 }

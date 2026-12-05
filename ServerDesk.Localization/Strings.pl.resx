@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -545,5 +545,29 @@
   </data>
   <data name="WaitForOperation" xml:space="preserve">
     <value>Poczekaj na zakończenie operacji.</value>
+  </data>
+  <data name="InterfaceLaunchFailed" xml:space="preserve">
+    <value>Nie udało się uruchomić wybranego interfejsu. Zostanie otwarty bieżący interfejs. Zbuduj oba projekty lub umieść oba pliki wykonywalne aplikacji w tym samym folderze.</value>
+  </data>
+  <data name="InterfaceModeButton" xml:space="preserve">
+    <value>TUI / WPF</value>
+  </data>
+  <data name="InterfaceModeGraphic" xml:space="preserve">
+    <value>Interfejs graficzny (WPF)</value>
+  </data>
+  <data name="InterfaceModePrompt" xml:space="preserve">
+    <value>Wybierz interfejs na następne uruchomienie aplikacji.</value>
+  </data>
+  <data name="InterfaceModeSavedRestart" xml:space="preserve">
+    <value>Wybrany interfejs: {0}. Zmiana zostanie zastosowana przy następnym uruchomieniu.</value>
+  </data>
+  <data name="InterfaceModeText" xml:space="preserve">
+    <value>Interfejs tekstowy (TUI)</value>
+  </data>
+  <data name="InterfaceModeTitle" xml:space="preserve">
+    <value>Interfejs przy uruchomieniu</value>
+  </data>
+  <data name="InvalidInterfaceMode" xml:space="preserve">
+    <value>Nieobsługiwany interfejs aplikacji.</value>
   </data>
 </root>

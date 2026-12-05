@@ -1,4 +1,4 @@
-﻿using ServerDesk.TUI.Styling;
+using ServerDesk.TUI.Styling;
 using System.Collections.ObjectModel;
 using ServerDesk.Core.Models;
 using ServerDesk.Core.Services;
@@ -17,6 +17,7 @@ public sealed class MainWindow : Window
 {
     private readonly AppSettingsService _appSettingsService;
     private readonly Button _languageButton;
+    private readonly Button _interfaceModeButton;
 
     private readonly IApplication _app;
     private readonly DeviceService _deviceService;
@@ -318,11 +319,21 @@ public sealed class MainWindow : Window
             TabStop = TabBehavior.TabStop
         };
 
+        _interfaceModeButton = new Button
+        {
+            Text = UiText.Get("InterfaceModeButton"),
+            X = Pos.Right(_languageButton) + 2,
+            Y = Pos.AnchorEnd(2),
+            ShadowStyle = null,
+            CanFocus = true,
+            TabStop = TabBehavior.TabStop
+        };
         Add(
             _leftPanel,
             _rightPanel,
             _actionPanel,
             _languageButton,
+            _interfaceModeButton,
             _status);
 
         KeyboardNavigation.Configure(
@@ -338,7 +349,8 @@ public sealed class MainWindow : Window
             _saveButton,
             _deleteButton,
             _screensButton,
-            _languageButton);
+            _languageButton,
+            _interfaceModeButton);
 
         _searchField.KeyDown += (_, key) =>
         {
@@ -387,6 +399,7 @@ public sealed class MainWindow : Window
 
     private void RegisterEvents()
     {
+        _interfaceModeButton.Accepted += async (_, _) => await ChangeInterfaceModeAsync();
         _languageButton.Accepted += async (_, _) =>
         {
             await ChangeLanguageAsync();
@@ -485,6 +498,51 @@ public sealed class MainWindow : Window
         }
     }
 
+    private async Task ChangeInterfaceModeAsync()
+    {
+        if (_isBusy || _isNavigating)
+            return;
+
+        _isNavigating = true;
+
+        try
+        {
+            int? answer = MessageBox.Query(
+                _app,
+                UiText.Get("InterfaceModeTitle"),
+                UiText.Get("InterfaceModePrompt"),
+                UiText.Get("Cancel"),
+                UiText.Get("InterfaceModeText"),
+                UiText.Get("InterfaceModeGraphic"));
+
+            if (answer is not (1 or 2))
+                return;
+
+            string mode = answer == 1 ? "tui" : "wpf";
+            _isBusy = true;
+
+            await _appSettingsService.SetInterfaceModeAsync(mode);
+
+            _status.Text = UiText.Format(
+                "InterfaceModeSavedRestart",
+                mode.ToUpperInvariant());
+
+            MessageBox.Query(
+                _app,
+                UiText.Get("InterfaceModeTitle"),
+                _status.Text,
+                UiText.Get("OK"));
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex);
+        }
+        finally
+        {
+            _isBusy = false;
+            _isNavigating = false;
+        }
+    }
     private async Task ChangeLanguageAsync()
     {
         if (_isBusy || _isNavigating)

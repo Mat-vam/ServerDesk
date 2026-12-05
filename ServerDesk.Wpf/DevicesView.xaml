@@ -50,6 +50,11 @@
                 VerticalAlignment="Center"
                 Click="LanguageButton_Click"/>
 
+            <Button DockPanel.Dock="Right"
+                    Content="{Binding [InterfaceModeButton], Source={x:Static loc:TranslationSource.Instance}}"
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Click="InterfaceModeButton_Click"/>
             <TextBlock Text="ServerDesk"
                        FontSize="28"
                        FontWeight="SemiBold"/>

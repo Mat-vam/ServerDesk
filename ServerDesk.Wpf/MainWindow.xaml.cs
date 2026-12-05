@@ -19,11 +19,11 @@ public partial class MainWindow : Window
     private bool _confirmingClose;
     private bool _closeApproved;
 
-    public MainWindow()
+    public MainWindow(ServerDeskServices services)
     {
         InitializeComponent();
 
-        _services = new ServerDeskServices();
+        _services = services;
         _devicesView = new DevicesView(_services.Devices);
         _screenManagerView = new ScreenManagerView(
             _services.Screens,
@@ -38,6 +38,7 @@ public partial class MainWindow : Window
         ShowView(_devicesView);
 
         _devicesView.LanguageChangeRequested += ChangeLanguage;
+        _devicesView.InterfaceModeChangeRequested += ChangeInterfaceMode;
         Loaded += LoadLanguage;
         Closing += Window_Closing;
     }
@@ -68,6 +69,48 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void ChangeInterfaceMode(object? sender, EventArgs e)
+    {
+        IsEnabled = false;
+
+        try
+        {
+            string currentMode =
+                await _services.Settings.GetInterfaceModeAsync() ?? "wpf";
+
+            var dialog = new InterfaceModeDialog(currentMode)
+            {
+                Owner = this
+            };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            await _services.Settings.SetInterfaceModeAsync(dialog.SelectedMode);
+
+            MessageBox.Show(
+                this,
+                UiText.Format(
+                    "InterfaceModeSavedRestart",
+                    dialog.SelectedMode.ToUpperInvariant()),
+                UiText.Get("InterfaceModeTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                this,
+                ErrorText.Get(ex),
+                UiText.Get("ErrorTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsEnabled = true;
+        }
+    }
     private async void ChangeLanguage(object? sender, EventArgs e)
     {
         IsEnabled = false;
